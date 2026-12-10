@@ -97,7 +97,7 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            const TEMPLATES = {"bug": {"file": "bug_report.yml", "name": "🐛 Bug report", "headings": ["Which part?", "Current Behaviour", "Steps To Reproduce", "Expected Behaviour", "BatteryLedger Version", "Home Assistant Version", "Battery", "Inverter integration", "Sensor details", "Log Output"], "distinctive": ["Steps To Reproduce", "Expected Behaviour", "BatteryLedger Version", "Home Assistant Version", "Battery", "Log Output"]}, "enhancement": {"file": "feature_request.yml", "name": "✨ Feature request", "headings": ["Which part?", "Current Behaviour", "Desired Behaviour", "Possible Solutions", "Context / Reason"], "distinctive": ["Desired Behaviour", "Possible Solutions", "Context / Reason"]}};
+            const TEMPLATES = {"bug": {"file": "bug_report.yml", "name": "🐛 Bug report", "headings": ["Which card?", "Current Behaviour", "Steps To Reproduce", "Expected Behaviour", "Card Version", "Energy Manager / HAEO / EMHASS Version", "Home Assistant Version", "Browser / App", "Card Configuration", "Browser Console Errors"], "distinctive": ["Steps To Reproduce", "Expected Behaviour", "Card Version", "Home Assistant Version", "Browser Console Errors"]}, "enhancement": {"file": "feature_request.yml", "name": "✨ Feature request", "headings": ["Which card?", "Current Behaviour", "Desired Behaviour", "Possible Solutions", "Context / Reason"], "distinctive": ["Desired Behaviour", "Possible Solutions", "Context / Reason"]}};
             const EXEMPT_LABELS = [];
             const EXEMPT_MARKER = "";
             const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -135,7 +135,7 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            const TEMPLATES = {"bug": {"file": "bug_report.yml", "name": "🐛 Bug report", "headings": ["Which part?", "Current Behaviour", "Steps To Reproduce", "Expected Behaviour", "BatteryLedger Version", "Home Assistant Version", "Battery", "Inverter integration", "Sensor details", "Log Output"], "distinctive": ["Steps To Reproduce", "Expected Behaviour", "BatteryLedger Version", "Home Assistant Version", "Battery", "Log Output"]}, "enhancement": {"file": "feature_request.yml", "name": "✨ Feature request", "headings": ["Which part?", "Current Behaviour", "Desired Behaviour", "Possible Solutions", "Context / Reason"], "distinctive": ["Desired Behaviour", "Possible Solutions", "Context / Reason"]}};
+            const TEMPLATES = {"bug": {"file": "bug_report.yml", "name": "🐛 Bug report", "headings": ["Which card?", "Current Behaviour", "Steps To Reproduce", "Expected Behaviour", "Card Version", "Energy Manager / HAEO / EMHASS Version", "Home Assistant Version", "Browser / App", "Card Configuration", "Browser Console Errors"], "distinctive": ["Steps To Reproduce", "Expected Behaviour", "Card Version", "Home Assistant Version", "Browser Console Errors"]}, "enhancement": {"file": "feature_request.yml", "name": "✨ Feature request", "headings": ["Which card?", "Current Behaviour", "Desired Behaviour", "Possible Solutions", "Context / Reason"], "distinctive": ["Desired Behaviour", "Possible Solutions", "Context / Reason"]}};
             const EXEMPT_LABELS = [];
             const EXEMPT_MARKER = "";
             const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -151,8 +151,8 @@ jobs:
             const body = issue.body || '';
             const LABEL = 'question';
             const MARKER = '<!-- issue-validator -->';
-            const REQUIRED = [["BatteryLedger Version", [], "**BatteryLedger Version** is missing. It's shown in the Marketplace (or HACS), or under Settings → Devices & services → BatteryLedger."], ["Home Assistant Version", [], "**Home Assistant Version** is missing. You can find it in Settings → About."], ["Battery", [], "**Battery** is missing: brand, model and number of modules, e.g. `Sigenergy SigenStor BAT 8.0 × 6`."]];
-            const VERSION_FIELD = "BatteryLedger Version";
+            const REQUIRED = [["Card Version", [], "**Card Version** is missing. It's shown in the card's legend footer (e.g. v3.6.0)."], ["Home Assistant Version", [], "**Home Assistant Version** is missing. You can find it in Settings → About."], ["Browser Console Errors", [], "**Browser Console Errors** are missing. Open the browser developer tools (F12 → Console) with the dashboard loaded, and paste any red errors mentioning the card."]];
+            const VERSION_FIELD = "Card Version";
 
             const fieldLine = label => {
               const m = body.match(new RegExp('^#{1,6}[ \\t]+' + escapeRe(label) + '[ \\t]*\\r?\\n+([^\\n#]+)', 'im'));
