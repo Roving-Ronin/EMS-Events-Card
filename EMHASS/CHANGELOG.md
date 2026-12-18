@@ -2,6 +2,10 @@
 
 All notable changes to the EMHASS Events Card. Newest first.
 
+## v2.10.0
+
+- **Settings follow you between browsers.** All settings in the settings modal: settings are now stored in Home Assistant against the signed-in user (frontend user data), so they follow you to any browser or the companion app. This browser keeps a local copy, so the card still works offline or while HA connects. The first time it runs, this browser's existing settings are uploaded. Where HA already holds a setting it wins; settings only this browser has are kept and uploaded. Uses the shared `ems-settings.js` store, included in the Marketplace / HACS install.
+
 ## v2.9.0
 
 - Settings modal now shows the sensor actually in use (same approach as the HAEO card). Fields set by the card config show "→ in use: `<entity>` (from card config)" under a dimmed input; empty fields show the resolved default as their placeholder, flagged "not found" if the entity doesn't exist in HA

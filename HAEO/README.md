@@ -158,7 +158,7 @@ Configure **sensor entities** and **display options** in one place:
 - **kW Column Decimals** — controls precision for Load/PV/Grid/Battery kW columns: 1–4 decimal places (default 3)
 - **kWh Column Decimals** — controls precision for Load/PV/Grid/Battery kWh columns: 1–4 decimal places (default 3)
 
-All fields have sensible defaults for the **Sigenergy Local Modbus** integration. Override any field to support other inverter integrations. Changes save automatically to browser localStorage.
+All fields have sensible defaults for the **Sigenergy Local Modbus** integration. Override any field to support other inverter integrations. Changes save automatically to Home Assistant against your HA user, so they follow you to any browser or the companion app (a copy is kept in this browser too).
 
 ### Colours - Self Consumption Tab
 
@@ -211,7 +211,7 @@ Examples: Grid import, forced battery charge from grid, grid import + load scena
 Useful for:
 - Backing up your configuration before making changes
 - Sharing optimal settings with other Home Assistant users
-- Restoring settings after clearing browser data/localStorage
+- Copying settings to another HA user
 
 ---
 
@@ -381,7 +381,7 @@ Events are now identified by structured classification keys (e.g. `pv_to_baseloa
 - **Unit detection** — `unit_of_measurement` is read from each sensor's live state and values are normalised automatically. Supported units: W / kW / MW (power) and Wh / kWh / MWh / GWh (energy). A browser console warning is logged if a power value exceeds 500 kW after conversion, which may indicate a misconfigured sensor
 - **Past Events accuracy** — the Past tab reads inverter sensor history recorded by HA. Classification accuracy depends on how frequently your inverter sensors update and whether HA's recorder captures each 5-minute slot. Values shown are real measurements, not HAEO's planned decisions
 - **Dashboard type** — designed for the HA **Sections** dashboard with `grid_options: columns: full`
-- **Settings persistence** — all Settings modal changes are automatically saved to browser localStorage under `haeo-events-card-` keys and persist across browser sessions and HA restarts
+- **Settings persistence** — all Settings modal changes are saved automatically to Home Assistant's per-user frontend storage (shared `ems-settings.js` store), so they follow the signed-in HA user between browsers and the companion app. A copy is kept in browser localStorage under `haeo-events-card-` keys, so the card still works offline. The first time, this browser's existing settings are uploaded
 - **Currency auto-detection** — the card automatically detects your HA currency setting and displays prices with the correct symbol. Can be overridden via YAML `currency_symbol` setting
 
 ---
@@ -389,10 +389,11 @@ Events are now identified by structured classification keys (e.g. `pv_to_baseloa
 ## Troubleshooting
 
 ### Card not loading?
-- If you also have the Genergy integration loaded, it also contains a version of this card. To update it to the latest version and use that instance and avoid needing to register the javascript in 'Dashboard --> Resources', simply copy the latest version of the card to: /homeassistant/custom_components/genergy_dashboard/frontend
+- If you also have the Genergy integration loaded, it also contains a version of this card. To update it to the latest version and use that instance and avoid needing to register the javascript in 'Dashboard --> Resources', simply copy the latest version of the card to: /homeassistant/custom_components/genergy_dashboard/frontend. From v3.4.0, also copy `ems-settings.js` (from the same release) into that folder, as the card loads it
 
 ### Settings not saving?
-- Check that your browser allows localStorage (not in private/incognito mode)
+- Settings are saved to Home Assistant per HA user, so another HA user (or another HA login) sees their own settings
+- If HA can't be reached, settings are kept in this browser and synced on the next load. Check the Console for an "EMS cards: could not … settings" warning
 - Hard-refresh the page (`Ctrl+Shift+R` / `Cmd+Shift+R`)
 - Open browser DevTools (F12) and check the Console tab for errors
 

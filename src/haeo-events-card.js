@@ -3,6 +3,7 @@
 // Enhanced with: Smart Alert Pills, single-pass day totals, improved formatting
 // Requires: sensor.grid_net_cost + associated HAEO sensors
 // Copy to /config/www/haeo-events-card.js
+// Needs ems-settings.js in the same folder (shared settings store); the Marketplace / HACS install includes it
 // Add resource: /local/haeo-events-card.js (type: JavaScript module)
 //
 // Card YAML example with all overrides:
@@ -13,7 +14,9 @@
 //     rows: auto
 
 
-const _HAEO_VERSION = 'v3.3.4';
+import { emsStore } from './ems-settings.js';   // settings stored in HA per user, mirrored to localStorage
+
+const _HAEO_VERSION = 'v3.4.0';
 
 // Escape any entity-, attribute- or user-config-derived text before it is placed in an HTML string.
 function _haeo_esc(v) {
@@ -1489,7 +1492,7 @@ class HaeoEventsCard extends HTMLElement {
     const _pastKind = _HAEO_PAST_KIND[key];
     if (_pastKind && !this._config['entity_' + key]) {
       let raw = null, ok = true;
-      try { raw = localStorage.getItem('haeo-events-card-load-entities'); } catch (e) { ok = false; }
+      try { raw = emsStore.getItem('haeo-events-card-load-entities'); } catch (e) { ok = false; }
       if (!this._pastCfg || (ok && raw !== this._pastCfgRaw)) { this._pastCfg = this._loadLoadEntitiesConfig(); this._pastCfgRaw = raw; }
       const h = this._pastCfg?.[_pastKind]?.historical;
       if (h) return h;
@@ -1564,7 +1567,7 @@ class HaeoEventsCard extends HTMLElement {
     
     // Load column settings from localStorage if available
     try {
-      const saved = localStorage.getItem('haeo-events-card-columns');
+      const saved = emsStore.getItem('haeo-events-card-columns');
       if (saved) {
         const loaded = JSON.parse(saved);
         // Merge with defaults to ensure all keys exist
@@ -1576,7 +1579,7 @@ class HaeoEventsCard extends HTMLElement {
 
     // Load color settings from localStorage if available
     try {
-      const savedColors = localStorage.getItem('haeo-events-card-colors');
+      const savedColors = emsStore.getItem('haeo-events-card-colors');
       if (savedColors) {
         const loaded = JSON.parse(savedColors);
         
@@ -1605,7 +1608,7 @@ class HaeoEventsCard extends HTMLElement {
 
     // Load threshold settings from localStorage if available
     try {
-      const savedThresholds = localStorage.getItem('haeo-events-card-thresholds');
+      const savedThresholds = emsStore.getItem('haeo-events-card-thresholds');
       if (savedThresholds) {
         this._thresholdSettings = JSON.parse(savedThresholds);
       }
@@ -1615,7 +1618,7 @@ class HaeoEventsCard extends HTMLElement {
 
     // Load display settings (price/kW/kWh decimals) from localStorage if available
     try {
-      const savedDisplay = localStorage.getItem('haeo-events-card-display');
+      const savedDisplay = emsStore.getItem('haeo-events-card-display');
       if (savedDisplay) {
         const parsed = JSON.parse(savedDisplay);
         this._displaySettings = {
@@ -1677,6 +1680,8 @@ class HaeoEventsCard extends HTMLElement {
   }
 
   set hass(hass) {
+
+    emsStore.attach(hass);
     this._hass = hass;
     
     // Auto-detect currency from HA config if not overridden in card config
@@ -1854,7 +1859,7 @@ class HaeoEventsCard extends HTMLElement {
       priceDecimalsSelect.value = this._displaySettings?.priceDecimals || 4;
       priceDecimalsSelect.addEventListener('change', () => {
         this._displaySettings.priceDecimals = parseInt(priceDecimalsSelect.value) || 4;
-        try { localStorage.setItem('haeo-events-card-display', JSON.stringify(this._displaySettings)); } catch (e) {}
+        try { emsStore.setItem('haeo-events-card-display', JSON.stringify(this._displaySettings)); } catch (e) {}
         if (this._activeTab === 'future') this._renderFuture();
       });
     }
@@ -1866,7 +1871,7 @@ class HaeoEventsCard extends HTMLElement {
       kwDecimalsSelect.value = this._displaySettings?.kwDecimals || 3;
       kwDecimalsSelect.addEventListener('change', () => {
         this._displaySettings.kwDecimals = Math.min(4, Math.max(1, parseInt(kwDecimalsSelect.value) || 3));
-        try { localStorage.setItem('haeo-events-card-display', JSON.stringify(this._displaySettings)); } catch (e) {}
+        try { emsStore.setItem('haeo-events-card-display', JSON.stringify(this._displaySettings)); } catch (e) {}
         if (this._activeTab === 'future') this._renderFuture();
         if (this._activeTab === 'past') this._renderPast();
       });
@@ -1879,7 +1884,7 @@ class HaeoEventsCard extends HTMLElement {
       kwhDecimalsSelect.value = this._displaySettings?.kwhDecimals || 3;
       kwhDecimalsSelect.addEventListener('change', () => {
         this._displaySettings.kwhDecimals = Math.min(4, Math.max(1, parseInt(kwhDecimalsSelect.value) || 3));
-        try { localStorage.setItem('haeo-events-card-display', JSON.stringify(this._displaySettings)); } catch (e) {}
+        try { emsStore.setItem('haeo-events-card-display', JSON.stringify(this._displaySettings)); } catch (e) {}
         if (this._activeTab === 'future') this._renderFuture();
         if (this._activeTab === 'past') this._renderPast();
       });
@@ -2259,18 +2264,18 @@ class HaeoEventsCard extends HTMLElement {
           colorInputs.forEach(input => {
             colors[input.id] = input.value;
           });
-          localStorage.setItem('haeo-events-card-colors', JSON.stringify(colors));
+          emsStore.setItem('haeo-events-card-colors', JSON.stringify(colors));
         } catch (e) {
         }
         // Save column settings to localStorage
         try {
-          localStorage.setItem('haeo-events-card-columns', JSON.stringify(this._columnSettings));
+          emsStore.setItem('haeo-events-card-columns', JSON.stringify(this._columnSettings));
         } catch (e) {
           // localStorage might be unavailable
         }
         // Save threshold settings to localStorage
         try {
-          localStorage.setItem('haeo-events-card-thresholds', JSON.stringify(this._thresholdSettings));
+          emsStore.setItem('haeo-events-card-thresholds', JSON.stringify(this._thresholdSettings));
         } catch (e) {
           // localStorage might be unavailable
         }
@@ -2282,7 +2287,7 @@ class HaeoEventsCard extends HTMLElement {
             weatherEntity: weatherInput ? weatherInput.value || 'weather.forecast_home' : 'weather.forecast_home',
             curtailmentEntity: curtailmentInput ? curtailmentInput.value || 'switch.solar_curtailment' : 'switch.solar_curtailment'
           };
-          localStorage.setItem('haeo-events-card-entities', JSON.stringify(entities));
+          emsStore.setItem('haeo-events-card-entities', JSON.stringify(entities));
         } catch (e) {
           // localStorage might be unavailable
         }
@@ -2668,7 +2673,7 @@ class HaeoEventsCard extends HTMLElement {
     // Load settings for weather and curtailment entities
     let weatherEntity = 'weather.forecast_home';
     let curtailmentEntity = 'switch.solar_curtailment';
-    const savedEntities = localStorage.getItem('haeo-events-card-entities');
+    const savedEntities = emsStore.getItem('haeo-events-card-entities');
     if (savedEntities) {
       try {
         const ents = JSON.parse(savedEntities);
@@ -4213,7 +4218,7 @@ class HaeoEventsCard extends HTMLElement {
     }
     
     try {
-      localStorage.setItem('haeo-events-card-optional-loads', JSON.stringify(config));
+      emsStore.setItem('haeo-events-card-optional-loads', JSON.stringify(config));
     } catch (e) {
     }
     return config;
@@ -4222,7 +4227,7 @@ class HaeoEventsCard extends HTMLElement {
   // Load optional loads configuration from localStorage
   _loadOptionalLoadsConfig() {
     try {
-      const saved = localStorage.getItem('haeo-events-card-optional-loads');
+      const saved = emsStore.getItem('haeo-events-card-optional-loads');
       return saved ? JSON.parse(saved) : [];
     } catch (e) {
       return [];
@@ -4241,7 +4246,7 @@ class HaeoEventsCard extends HTMLElement {
       deferLoad: { forecast: this.shadowRoot.getElementById('deferLoad-forecast')?.value || '', historical: this.shadowRoot.getElementById('deferLoad-historical')?.value || '', energy: this.shadowRoot.getElementById('deferLoad-energy')?.value || '', invert: this.shadowRoot.getElementById('invert-deferLoad')?.checked || false, showKwh: this.shadowRoot.getElementById('show-kwh-deferLoad')?.checked ?? true }
     };
     try {
-      localStorage.setItem('haeo-events-card-load-entities', JSON.stringify(loads));
+      emsStore.setItem('haeo-events-card-load-entities', JSON.stringify(loads));
     } catch (e) {
     }
     return loads;
@@ -4250,7 +4255,7 @@ class HaeoEventsCard extends HTMLElement {
   // Load all load entity configurations
   _loadLoadEntitiesConfig() {
     try {
-      const saved = localStorage.getItem('haeo-events-card-load-entities');
+      const saved = emsStore.getItem('haeo-events-card-load-entities');
       if (saved) {
         return JSON.parse(saved);
       }
@@ -4266,7 +4271,7 @@ class HaeoEventsCard extends HTMLElement {
       ev: { forecast: 'sensor.ev_active_power', historical: 'sensor.sigen_ac_charger_charging_power', energy: 'sensor.sigen_plant_total_charged_energy_of_the_evac', energyDischarge: '' },
       ev2: { forecast: 'sensor.ev2_active_power', historical: 'sensor.sigen_dc_charger_output_power', energy: 'sensor.sigen_plant_total_charged_energy_of_the_evdc', energyDischarge: 'sensor.sigen_plant_total_discharged_energy_of_the_evdc' }
     };
-    try { localStorage.setItem('haeo-events-card-load-entities', JSON.stringify(defaults)); } catch (e) {}
+    try { emsStore.setItem('haeo-events-card-load-entities', JSON.stringify(defaults)); } catch (e) {}
     return defaults;
   }
 
@@ -4672,7 +4677,7 @@ class HaeoEventsCard extends HTMLElement {
   // Helper to save load entity config from object
   _saveLoadEntitiesConfigFromObject(config) {
     try {
-      localStorage.setItem('haeo-events-card-load-entities', JSON.stringify(config));
+      emsStore.setItem('haeo-events-card-load-entities', JSON.stringify(config));
     } catch (e) {
       console.error('Failed to save config:', e);
     }
@@ -4751,7 +4756,7 @@ class HaeoEventsCard extends HTMLElement {
   }
 
   _populateEntitiesForm() {
-    const savedEntities = localStorage.getItem('haeo-events-card-entities');
+    const savedEntities = emsStore.getItem('haeo-events-card-entities');
     let weatherEntity = 'weather.forecast_home';
     let curtailmentEntity = 'switch.solar_curtailment';
     
@@ -4867,7 +4872,7 @@ class HaeoEventsCard extends HTMLElement {
         
         // Save to localStorage immediately
         try {
-          localStorage.setItem('haeo-events-card-colors', JSON.stringify(this._colorSettings));
+          emsStore.setItem('haeo-events-card-colors', JSON.stringify(this._colorSettings));
         } catch (err) {
         }
         
@@ -4929,7 +4934,7 @@ class HaeoEventsCard extends HTMLElement {
             ev2: loadCfg.ev2,
             deferLoad: loadCfg.deferLoad,
           };
-          try { localStorage.setItem('haeo-events-card-load-entities', JSON.stringify(resetDefaults)); } catch (e) {}
+          try { emsStore.setItem('haeo-events-card-load-entities', JSON.stringify(resetDefaults)); } catch (e) {}
 
           // Reset threshold inputs for base sensors only
           const thresholdDefaults = {
@@ -4986,7 +4991,7 @@ class HaeoEventsCard extends HTMLElement {
             loadCfg.deferLoad = { ...fixedDefaults.deferLoad, invert: false, showKwh: true };
             loadCfg.ev        = { ...fixedDefaults.ev,        invert: false, showKwh: true };
             loadCfg.ev2       = { ...fixedDefaults.ev2,       invert: false, showKwh: true };
-            localStorage.setItem('haeo-events-card-load-entities', JSON.stringify(loadCfg));
+            emsStore.setItem('haeo-events-card-load-entities', JSON.stringify(loadCfg));
           } catch (e) {}
 
           // Reset optional loads config object (10 pull-down rows)
@@ -5069,14 +5074,14 @@ class HaeoEventsCard extends HTMLElement {
         
         // Save to localStorage and reload
         try {
-          localStorage.setItem('haeo-events-card-columns', JSON.stringify(this._columnSettings));
-          localStorage.setItem('haeo-events-card-colors', JSON.stringify(this._colorSettings));
-          localStorage.setItem('haeo-events-card-thresholds', JSON.stringify(this._thresholdSettings));
+          emsStore.setItem('haeo-events-card-columns', JSON.stringify(this._columnSettings));
+          emsStore.setItem('haeo-events-card-colors', JSON.stringify(this._colorSettings));
+          emsStore.setItem('haeo-events-card-thresholds', JSON.stringify(this._thresholdSettings));
           if (data.optionalLoads) {
-            localStorage.setItem('haeo-events-card-optional-loads', JSON.stringify(data.optionalLoads));
+            emsStore.setItem('haeo-events-card-optional-loads', JSON.stringify(data.optionalLoads));
           }
           if (data.deferrableLoadsEntities) {
-            localStorage.setItem('haeo-events-card-deferrable-loads-entities', JSON.stringify(data.deferrableLoadsEntities));
+            emsStore.setItem('haeo-events-card-deferrable-loads-entities', JSON.stringify(data.deferrableLoadsEntities));
           }
         } catch (e) {
         }

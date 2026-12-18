@@ -11,6 +11,7 @@
 //
 // Modelled on haeo-events-card structure and style
 // Copy to /config/www/emhass-events-card.js
+// Needs ems-settings.js in the same folder (shared settings store); the Marketplace / HACS install includes it
 // Add resource: /local/emhass-events-card.js (type: JavaScript module)
 //
 // Sensor resolution uses a three-tier fallback per sensor:
@@ -49,7 +50,9 @@
 //   energy_batt_charge:    sensor.sigen_plant_total_charged_energy_of_the_ess  # MUST be lifetime/total
 //   energy_batt_discharge: sensor.sigen_plant_total_discharged_energy_of_the_ess # MUST be lifetime/total
 
-const _EMHASS_VERSION = 'v2.9.0';
+import { emsStore } from './ems-settings.js';   // settings stored in HA per user, mirrored to localStorage
+
+const _EMHASS_VERSION = 'v2.10.0';
 
 // ── HTML escaping (v2.7.0) ──────────────────────────────────────────────────
 // Entity states/attributes, config values and error messages are untrusted and must
@@ -974,6 +977,8 @@ class EmhassEventsCard extends HTMLElement {
   }
 
   set hass(hass) {
+
+    emsStore.attach(hass);
     this._hass = hass;
     // Update currency if HA config available and no override in card YAML
     if (!this._config?.currency_symbol) {
@@ -1169,7 +1174,7 @@ class EmhassEventsCard extends HTMLElement {
 
   _loadSettings() {
     try {
-      const saved = localStorage.getItem(this._SETTINGS_KEY);
+      const saved = emsStore.getItem(this._SETTINGS_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         return { ...this._SETTINGS_DEFAULTS, ...parsed };
@@ -1179,7 +1184,7 @@ class EmhassEventsCard extends HTMLElement {
   }
 
   _saveSettings(s) {
-    try { localStorage.setItem(this._SETTINGS_KEY, JSON.stringify(s)); } catch(e) {}
+    try { emsStore.setItem(this._SETTINGS_KEY, JSON.stringify(s)); } catch(e) {}
   }
 
   _applySettingsToCard(s) {

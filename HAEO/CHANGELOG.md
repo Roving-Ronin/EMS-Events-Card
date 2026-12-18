@@ -4,6 +4,12 @@ All notable changes to `haeo-events-card.js` are documented here.
 
 ---
 
+## [v3.4.0] - 2026-12-19
+### Changed
+- Settings follow you between browsers. Colours, columns, thresholds, display, entity and load settings: settings are now stored in Home Assistant against the signed-in user (frontend user data), so they follow you to any browser or the companion app. This browser keeps a local copy, so the card still works offline or while HA connects. The first time it runs, this browser's existing settings are uploaded. Where HA already holds a setting it wins; settings only this browser has are kept and uploaded. Uses the shared `ems-settings.js` store, included in the Marketplace / HACS install.
+
+---
+
 ## [v3.3.4] - 2026-11-03
 ### Fixed
 - Status bar pills no longer show "NaN" when an optional entity is missing or unavailable. The Export Limit, Import Limit, ESS Charge Limit and ESS Disch. Limit pills, and the SoC now pill, are now hidden in that case. The Buy and Sell prices in the finance bar show "—".

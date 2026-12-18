@@ -4,9 +4,12 @@
 // Requires: sensor.energy_manager_plan + inverter sensors
 // Watches: automation.update_energy_manager_decision_sensor for updates
 // Copy to /config/www/em-events-card.js
+// Needs ems-settings.js in the same folder (shared settings store); the Marketplace / HACS install includes it
 // Add resource: /local/em-events-card.js (type: JavaScript module)
 
-const _EMEC_VERSION = 'v3.6.3';
+import { emsStore } from './ems-settings.js';   // settings stored in HA per user, mirrored to localStorage
+
+const _EMEC_VERSION = 'v3.7.0';
 
 let _EMEC_CUR = '$';
 
@@ -1176,7 +1179,7 @@ class EmEventsCard extends HTMLElement {
     // Initialize column visibility settings with tristate: undefined=auto, true/false=user override
     this._columnSettings = { curtail: undefined, ev: undefined, evSoC: undefined };
     try {
-      const savedColumns = localStorage.getItem('em-events-card-columns');
+      const savedColumns = emsStore.getItem('em-events-card-columns');
       if (savedColumns) {
         const loaded = JSON.parse(savedColumns);
         // Only merge in saved values (user overrides), keep undefined for unset keys
@@ -1200,7 +1203,7 @@ class EmEventsCard extends HTMLElement {
     
     // Load color settings from localStorage if available
     try {
-      const savedColors = localStorage.getItem('em-events-card-colors');
+      const savedColors = emsStore.getItem('em-events-card-colors');
       if (savedColors) {
         const loaded = JSON.parse(savedColors);
         
@@ -1306,6 +1309,8 @@ class EmEventsCard extends HTMLElement {
   }
 
   set hass(hass) {
+
+    emsStore.attach(hass);
     this._hass = hass;
     if (!this.shadowRoot.getElementById('tb-future')) {
       this.shadowRoot.innerHTML = _emec_buildHTML();
@@ -1596,7 +1601,7 @@ class EmEventsCard extends HTMLElement {
           console.log('🔧 Verify direct access:', 'this._columnSettings["' + col + '"] =', this._columnSettings[col]);
 
           // Persist to localStorage FIRST before calling render functions
-          localStorage.setItem('em-events-card-columns', JSON.stringify(this._columnSettings));
+          emsStore.setItem('em-events-card-columns', JSON.stringify(this._columnSettings));
           console.log('🔧 Saved to localStorage');
 
           // Re-render FUTURE first (includes alerts), then PAST, then rebuild headers
@@ -3206,7 +3211,7 @@ class EmEventsCard extends HTMLElement {
   
   _initializeSettings() {
     // Load settings from localStorage
-    const savedSettings = localStorage.getItem('em_events_card_settings');
+    const savedSettings = emsStore.getItem('em_events_card_settings');
     if (savedSettings) {
       this._settings = JSON.parse(savedSettings);
     } else {
@@ -3246,7 +3251,7 @@ class EmEventsCard extends HTMLElement {
   }
 
   _saveSettings() {
-    localStorage.setItem('em_events_card_settings', JSON.stringify(this._settings));
+    emsStore.setItem('em_events_card_settings', JSON.stringify(this._settings));
   }
 
   _populateColorPickers() {
@@ -3289,7 +3294,7 @@ class EmEventsCard extends HTMLElement {
         
         // Save to localStorage
         try {
-          localStorage.setItem('em-events-card-colors', JSON.stringify(this._colorSettings));
+          emsStore.setItem('em-events-card-colors', JSON.stringify(this._colorSettings));
         } catch (err) {
           console.error('Failed to save color settings:', err);
         }
@@ -3329,7 +3334,7 @@ class EmEventsCard extends HTMLElement {
         
         // Save to localStorage
         try {
-          localStorage.setItem('em-events-card-colors', JSON.stringify(this._colorSettings));
+          emsStore.setItem('em-events-card-colors', JSON.stringify(this._colorSettings));
         } catch (err) {
           console.error('Failed to save color settings:', err);
         }
@@ -3391,7 +3396,7 @@ class EmEventsCard extends HTMLElement {
 
         // Clear localStorage for column settings
         try {
-          localStorage.removeItem('em-events-card-columns');
+          emsStore.removeItem('em-events-card-columns');
           console.log('✅ Cleared localStorage for column settings');
         } catch (e) {
           console.warn('Failed to clear column localStorage:', e);
@@ -3474,9 +3479,9 @@ class EmEventsCard extends HTMLElement {
         
         // Save to localStorage
         try {
-          localStorage.setItem('em_events_card_settings', JSON.stringify(this._settings));
-          localStorage.setItem('em-events-card-colors', JSON.stringify(this._colorSettings));
-          localStorage.setItem('em-events-card-columns', JSON.stringify(this._columnSettings));
+          emsStore.setItem('em_events_card_settings', JSON.stringify(this._settings));
+          emsStore.setItem('em-events-card-colors', JSON.stringify(this._colorSettings));
+          emsStore.setItem('em-events-card-columns', JSON.stringify(this._columnSettings));
         } catch (err) {
           console.error('Failed to save imported settings:', err);
         }
@@ -3778,10 +3783,10 @@ class EmEventsCard extends HTMLElement {
     };
     
     // Preserve color settings
-    const savedColorSettings = localStorage.getItem('em-events-card-colors');
+    const savedColorSettings = emsStore.getItem('em-events-card-colors');
     
     this._saveSettings();
-    if (savedColorSettings) localStorage.setItem('em-events-card-colors', savedColorSettings);
+    if (savedColorSettings) emsStore.setItem('em-events-card-colors', savedColorSettings);
     
     // Close modal and refresh display
     this._closeSettingsModal();
@@ -3828,7 +3833,7 @@ class EmEventsCard extends HTMLElement {
 
     // CLEAR localStorage AFTER renders complete (so auto-values aren't overwritten)
     try {
-      localStorage.removeItem('em-events-card-columns');
+      emsStore.removeItem('em-events-card-columns');
       console.log('✅ Reset complete: column settings cleared, auto-mode enabled');
     } catch (err) {
       console.error('Failed to clear column settings:', err);

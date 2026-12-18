@@ -7,9 +7,12 @@
 //   - Cost/Profit  = (Import × Buy − Export × Sell) × interval_h
 // Part of https://github.com/Roving-Ronin/EMS-Events-Card (loaded by cards.js)
 // Manual install: copy to /config/www/em-forecast-card.js and add resource
+// Needs ems-settings.js in the same folder (shared settings store); the Marketplace / HACS install includes it
 // /local/em-forecast-card.js (type: JavaScript module)
 
-const _EMFC_VERSION = 'v1.0.1';
+import { emsStore } from './ems-settings.js';   // settings stored in HA per user, mirrored to localStorage
+
+const _EMFC_VERSION = 'v1.1.0';
 
 const _EMFC_COLOURS = {
   green:  { bg: '#66ff66', txt: '#333333', cost: '#004400' },
@@ -41,7 +44,7 @@ function _emfc_loadEmColours() {
     negRed: true,
   };
   try {
-    const raw = localStorage.getItem(_EMFC_EM_COLOURS_KEY);
+    const raw = emsStore.getItem(_EMFC_EM_COLOURS_KEY);
     if (raw) {
       const loaded = JSON.parse(raw);
       const valid = loaded && typeof loaded === 'object' && Object.keys(_EMFC_COLOURS).every((k) =>
@@ -59,7 +62,7 @@ function _emfc_loadEmColours() {
     }
   } catch (e) { /* storage unavailable or corrupted — defaults */ }
   try {
-    const st = JSON.parse(localStorage.getItem(_EMFC_EM_SETTINGS_KEY) || '{}') || {};
+    const st = JSON.parse(emsStore.getItem(_EMFC_EM_SETTINGS_KEY) || '{}') || {};
     out.profitColor = _emfc_safeColour(st.profitColor, out.profitColor);
     out.costColor = _emfc_safeColour(st.costColor, out.costColor);
     out.negRed = st.showNegativeInRed !== false;
@@ -241,20 +244,22 @@ class EmForecastCard extends HTMLElement {
     // Decision style: saved browser choice wins over the YAML default
     this._decText = !!this._config.decision_text;
     try {
-      const saved = localStorage.getItem(_EMFC_DECTEXT_KEY);
+      const saved = emsStore.getItem(_EMFC_DECTEXT_KEY);
       if (saved === '1' || saved === '0') this._decText = saved === '1';
     } catch (e) { /* storage unavailable — use YAML default */ }
 
     this.shadowRoot.querySelector('.dtog').addEventListener('click', (ev) => {
       ev.stopPropagation();
       this._decText = !this._decText;
-      try { localStorage.setItem(_EMFC_DECTEXT_KEY, this._decText ? '1' : '0'); } catch (e) { /* ignore */ }
+      try { emsStore.setItem(_EMFC_DECTEXT_KEY, this._decText ? '1' : '0'); } catch (e) { /* ignore */ }
       this._render();
     });
     if (this._hass) this._render();
   }
 
   set hass(hass) {
+
+    emsStore.attach(hass);
     this._hass = hass;
     const c = this._config;
     const plan = hass.states[c.entity];
