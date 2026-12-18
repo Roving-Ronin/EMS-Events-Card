@@ -4,6 +4,15 @@ All notable changes to `em-forecast-card.js` are documented here.
 
 ---
 
+## v1.0.1 — 2026-12-19
+
+### Changed
+- Row colours now follow the EM Events Card's **Colours** settings (background, text and cost colour per event type) saved in the same browser, instead of a fixed copy of its defaults
+- Cost / profit colours follow the EM Events Card's profit / cost colours and its "show negative in red" setting
+- Colour values read from browser storage are validated before use
+
+---
+
 ## v1.0.0
 
 First release, bundled from EMS-Events-Card v1.8.0.
