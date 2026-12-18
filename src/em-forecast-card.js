@@ -9,7 +9,7 @@
 // Manual install: copy to /config/www/em-forecast-card.js and add resource
 // /local/em-forecast-card.js (type: JavaScript module)
 
-const _EMFC_VERSION = 'v1.0.0';
+const _EMFC_VERSION = 'v1.0.1';
 
 const _EMFC_COLOURS = {
   green:  { bg: '#66ff66', txt: '#333333', cost: '#004400' },
@@ -20,13 +20,60 @@ const _EMFC_COLOURS = {
 
 const _EMFC_DECTEXT_KEY = 'em_forecast_card_decision_text';
 
+// EM Events Card settings (same browser storage keys the Events Card writes)
+const _EMFC_EM_COLOURS_KEY = 'em-events-card-colors';     // { green|yellow|teal|pink: { bg, txt, cost } }
+const _EMFC_EM_SETTINGS_KEY = 'em_events_card_settings';  // { profitColor, costColor, showNegativeInRed, ... }
+
+// Only accept plain CSS colour values from storage (it is user-editable)
+function _emfc_safeColour(v, fallback) {
+  if (typeof v !== 'string') return fallback;
+  const t = v.trim();
+  return /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%deg]+\)|var\(--[\w-]+\)|[a-z]+)$/i.test(t) ? t : fallback;
+}
+
+// Read the EM Events Card's colour settings, validated the same way the Events Card does.
+// Falls back to the Events Card defaults when nothing is saved in this browser.
+function _emfc_loadEmColours() {
+  const out = {
+    rows: JSON.parse(JSON.stringify(_EMFC_COLOURS)),
+    profitColor: '#4caf50',
+    costColor: '#f44336',
+    negRed: true,
+  };
+  try {
+    const raw = localStorage.getItem(_EMFC_EM_COLOURS_KEY);
+    if (raw) {
+      const loaded = JSON.parse(raw);
+      const valid = loaded && typeof loaded === 'object' && Object.keys(_EMFC_COLOURS).every((k) =>
+        loaded[k] && typeof loaded[k] === 'object' && 'bg' in loaded[k] && 'txt' in loaded[k] && 'cost' in loaded[k]);
+      if (valid) {
+        for (const k of Object.keys(_EMFC_COLOURS)) {
+          const d = _EMFC_COLOURS[k];
+          out.rows[k] = {
+            bg: _emfc_safeColour(loaded[k].bg, d.bg),
+            txt: _emfc_safeColour(loaded[k].txt, d.txt),
+            cost: _emfc_safeColour(loaded[k].cost, d.cost),
+          };
+        }
+      }
+    }
+  } catch (e) { /* storage unavailable or corrupted — defaults */ }
+  try {
+    const st = JSON.parse(localStorage.getItem(_EMFC_EM_SETTINGS_KEY) || '{}') || {};
+    out.profitColor = _emfc_safeColour(st.profitColor, out.profitColor);
+    out.costColor = _emfc_safeColour(st.costColor, out.costColor);
+    out.negRed = st.showNegativeInRed !== false;
+  } catch (e) { /* defaults */ }
+  return out;
+}
+
 const _EMFC_DEFAULTS = {
   entity: 'sensor.energy_manager_plan',
   provider_entity: 'input_select.electricity_provider',
   title: '🔮 Future Decisions',
   rows: 10,
   currency_symbol: '$',
-  row_colours: true,          // EM Events Card event colours; false = theme colours
+  row_colours: true,          // EM Events Card event colours (incl. its saved Colours settings); false = theme colours
   show_curtailed: true,
   show_ev: 'auto',            // true | false | 'auto' (shown only if any EV kW in the rows)
   show_totals: true,
@@ -334,10 +381,16 @@ class EmForecastCard extends HTMLElement {
       if (Math.abs(v) < thr) return '<span class="dim">—</span>';
       return (signed && v > 0 ? '+' : '') + v.toFixed(dp);
     };
-    const money = (v) => {
-      if (v > 0.001) return `<span class="cost">-${cur}${v.toFixed(3)}</span>`;
-      if (v < -0.001) return `<span class="profit">${cur}${Math.abs(v).toFixed(3)}</span>`;
-      return '<span class="dim">—</span>';
+    // Colours from the EM Events Card settings (re-read every render, so changes show within a minute)
+    const emc = _emfc_loadEmColours();
+    // Cost / profit colour: same rule as the EM Events Card — profit / cost colours when
+    // "show negative in red" is on, otherwise the row's event cost colour (or theme text untinted)
+    const money = (v, rowCol) => {
+      if (Math.abs(v) <= 0.001) return '<span class="dim">—</span>';
+      const isCost = v > 0;
+      const colr = emc.negRed ? (isCost ? emc.costColor : emc.profitColor)
+        : (rowCol ? rowCol.cost : 'var(--primary-text-color)');
+      return `<span style="color:${colr};">${isCost ? '-' : ''}${cur}${Math.abs(v).toFixed(3)}</span>`;
     };
     const price = (v, dp) => (v < 0 ? '-' : '') + cur + Math.abs(v).toFixed(dp);
 
@@ -363,7 +416,7 @@ class EmForecastCard extends HTMLElement {
 
     let body = '';
     for (const d of data) {
-      const col = c.row_colours ? (_EMFC_COLOURS[d.cls.color] || null) : null;
+      const col = c.row_colours ? (emc.rows[d.cls.color] || null) : null;
       const style = col ? ` style="background:${col.bg};color:${col.txt};"` : '';
       const t = new Date(d.ts).toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit', hour12: false });
       body += `<tr${style}>` +
@@ -380,7 +433,7 @@ class EmForecastCard extends HTMLElement {
         (showEv ? `<td>${fmt(d.evKw, eT)}</td>` : '') +
         `<td>${fmt(d.battKw, bT, 2, true)}</td>` +
         `<td>${d.soc.toFixed(0)}</td>` +
-        `<td class="money">${money(d.cost)}</td></tr>`;
+        `<td class="money">${money(d.cost, col)}</td></tr>`;
     }
 
     let foot = '';
@@ -435,10 +488,6 @@ class EmForecastCard extends HTMLElement {
       th, th:first-child, th.l { text-align: center; }   /* headers centred; data cells keep their alignment */
       .dim { opacity: 0.45; }
       .money { font-weight: 700; }
-      .cost { color: #f44336; }
-      .profit { color: #2e7d32; }
-      tr[style] .profit { color: #004400; }
-      tr[style] .cost { color: #cc3333; }
       .tot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; margin-left: auto; font-size: 12px; font-weight: 400; }
       .tot span { white-space: nowrap; }
       .tot > span { display: inline-flex; align-items: center; gap: 4px; }
