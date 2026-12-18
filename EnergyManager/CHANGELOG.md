@@ -3,6 +3,12 @@
 All notable changes to `em-events-card.js` are documented here.
 
 ---
+
+## v3.7.0
+
+* **Settings follow you between browsers** — Settings, Colours and column choices: settings are now stored in Home Assistant against the signed-in user (frontend user data), so they follow you to any browser or the companion app. This browser keeps a local copy, so the card still works offline or while HA connects. The first time it runs, this browser's existing settings are uploaded. Where HA already holds a setting it wins; settings only this browser has are kept and uploaded. Uses the shared `ems-settings.js` store, included in the Marketplace / HACS install.
+
+---
  
 ## v3.6.3
  

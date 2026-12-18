@@ -4,6 +4,13 @@ All notable changes to `em-forecast-card.js` are documented here.
 
 ---
 
+## v1.1.0 — 2026-12-19
+
+### Changed
+- The Aa decision-style choice is stored in Home Assistant per user and follows you between browsers. The EM Events Card colours this card uses come from the same store, so they follow you too. Uses the shared `ems-settings.js` store, included in the Marketplace / HACS install
+
+---
+
 ## v1.0.1 — 2026-12-19
 
 ### Changed

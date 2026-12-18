@@ -35,6 +35,7 @@ jobs:
             src/cards.js \
             src/em-events-card.js \
             src/em-forecast-card.js \
+            src/ems-settings.js \
             src/emhass-events-card.js \
             src/haeo-events-card.js \
             --clobber

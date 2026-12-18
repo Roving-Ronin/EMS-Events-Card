@@ -111,6 +111,10 @@ See each card's README for full configuration options and required sensors.
 
 ---
 
+## Settings
+
+Each card's settings (colours, columns, thresholds, sensors and so on) are saved in Home Assistant against your HA user, so they follow you to any browser or the companion app. A copy is also kept in the browser, so the cards work offline. The first time a card loads after updating, that browser's existing settings are uploaded. Another HA user gets their own settings.
+
 ## Versioning
 
 The version is displayed in the card's legend footer. Releases use a single bundle version (vX.Y.Z); with each individual card’s own being independently versioned and shown in its legend footer and in the table above. Versioning is based upon the format of  `v[major].[minor].[patch]`. 
