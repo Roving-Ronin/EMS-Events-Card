@@ -14,9 +14,11 @@ jobs:
     name: JavaScript syntax check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
@@ -41,9 +43,10 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Check changed cards were version-bumped
         env:
@@ -51,7 +54,8 @@ jobs:
         run: |
           base="origin/$BASE_REF"
           changed=$(git diff --name-only "$base"...HEAD)
-          echo "Changed files:"; echo "$changed" | sed 's/^/  /'
+          echo "Changed files:"
+          while IFS= read -r f; do echo "  $f"; done <<< "$changed"
           fail=0
 
           # card file | version constant | changelog

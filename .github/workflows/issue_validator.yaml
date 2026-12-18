@@ -35,7 +35,7 @@ jobs:
       github.event.issue.user.type != 'Bot'
     steps:
       - name: Close issue when no template was used
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const TEMPLATES = {"bug": {"file": "bug_report.yml", "name": "🐛 Bug report", "headings": ["Which card?", "Current Behaviour", "Steps To Reproduce", "Expected Behaviour", "Card Version", "Energy Manager / HAEO / EMHASS Version", "Home Assistant Version", "Browser / App", "Card Configuration", "Browser Console Errors"], "distinctive": ["Steps To Reproduce", "Expected Behaviour", "Card Version", "Home Assistant Version", "Browser Console Errors"]}, "enhancement": {"file": "feature_request.yml", "name": "✨ Feature request", "headings": ["Which card?", "Current Behaviour", "Desired Behaviour", "Possible Solutions", "Context / Reason"], "distinctive": ["Desired Behaviour", "Possible Solutions", "Context / Reason"]}};
@@ -94,7 +94,7 @@ jobs:
       github.event.issue.pull_request == null
     steps:
       - name: Restore the label the issue form would have applied
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const TEMPLATES = {"bug": {"file": "bug_report.yml", "name": "🐛 Bug report", "headings": ["Which card?", "Current Behaviour", "Steps To Reproduce", "Expected Behaviour", "Card Version", "Energy Manager / HAEO / EMHASS Version", "Home Assistant Version", "Browser / App", "Card Configuration", "Browser Console Errors"], "distinctive": ["Steps To Reproduce", "Expected Behaviour", "Card Version", "Home Assistant Version", "Browser Console Errors"]}, "enhancement": {"file": "feature_request.yml", "name": "✨ Feature request", "headings": ["Which card?", "Current Behaviour", "Desired Behaviour", "Possible Solutions", "Context / Reason"], "distinctive": ["Desired Behaviour", "Possible Solutions", "Context / Reason"]}};
@@ -132,7 +132,7 @@ jobs:
       github.event.issue.state == 'open'
     steps:
       - name: Check required details
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const TEMPLATES = {"bug": {"file": "bug_report.yml", "name": "🐛 Bug report", "headings": ["Which card?", "Current Behaviour", "Steps To Reproduce", "Expected Behaviour", "Card Version", "Energy Manager / HAEO / EMHASS Version", "Home Assistant Version", "Browser / App", "Card Configuration", "Browser Console Errors"], "distinctive": ["Steps To Reproduce", "Expected Behaviour", "Card Version", "Home Assistant Version", "Browser Console Errors"]}, "enhancement": {"file": "feature_request.yml", "name": "✨ Feature request", "headings": ["Which card?", "Current Behaviour", "Desired Behaviour", "Possible Solutions", "Context / Reason"], "distinctive": ["Desired Behaviour", "Possible Solutions", "Context / Reason"]}};
@@ -222,7 +222,7 @@ jobs:
        github.event.comment.author_association == 'COLLABORATOR')
     steps:
       - name: Clear the question label
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -244,7 +244,7 @@ jobs:
       contains(github.event.issue.labels.*.name, 'question')
     steps:
       - name: Hand back to the maintainer
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const { owner, repo } = context.repo;
