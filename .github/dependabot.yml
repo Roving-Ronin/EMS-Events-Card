@@ -5,3 +5,6 @@ updates:
     directory: '/'
     schedule:
       interval: 'weekly'
+    # Wait a week after an action release before proposing it (zizmor: dependabot-cooldown)
+    cooldown:
+      default-days: 7

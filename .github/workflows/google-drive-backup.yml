@@ -34,9 +34,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout full history
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Check the secrets are set
         env:
@@ -86,8 +87,10 @@ jobs:
           }
 
       - name: Create zip (git bundle + source snapshot)
+        env:
+          REPO: ${{ github.event.repository.name }}
+          REPO_FULL: ${{ github.repository }}
         run: |
-          REPO="${{ github.event.repository.name }}"
           BASE="${PREFIX}$(TZ=Australia/Sydney date +'%Y-%m-%d_%H%M%S')"
           STAGE="$RUNNER_TEMP/$BASE"
           mkdir -p "$STAGE/source"
@@ -105,7 +108,7 @@ jobs:
           git archive HEAD | tar -x -C "$STAGE/source"
 
           cat > "$STAGE/RESTORE.txt" <<EOF
-          Backup of github.com/${{ github.repository }}
+          Backup of github.com/${REPO_FULL}
           Created: $(TZ=Australia/Sydney date +'%Y-%m-%d %H:%M:%S %Z')
           Commit:  $(git rev-parse HEAD) (main)
 
