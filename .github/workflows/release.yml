@@ -1,25 +1,35 @@
 name: Release assets
 
+# Attaches the card files to a release. Runs when a release is published by hand, or is called by
+# Auto Release with the tag (a release a workflow creates doesn't trigger other workflows by itself).
 on:
   release:
     types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag, e.g. v1.8.1
+        required: true
+        type: string
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   upload-assets:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # attach the card files to the release
     steps:
       - name: Check out the release tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: refs/tags/${{ inputs.tag || github.event.release.tag_name }}
           persist-credentials: false
 
       - name: Attach card files to the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG_NAME: ${{ github.event.release.tag_name }}
+          TAG_NAME: ${{ inputs.tag || github.event.release.tag_name }}
         run: |
           gh release upload "$TAG_NAME" \
             src/cards.js \
